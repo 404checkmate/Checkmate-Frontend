@@ -1,0 +1,14 @@
+User-agent: *
+Allow: /
+
+Disallow: /admin/
+Disallow: /mypage/
+Disallow: /auth/callback
+Disallow: /auth/consent
+Disallow: /onboarding
+Disallow: /trips/*/loading
+Disallow: /trips/*/search
+Disallow: /trips/*/guide-archive/
+Disallow: /guide-archives
+
+Sitemap: https://www.checkmate-v.com/sitemap.xml
