@@ -10,10 +10,15 @@
 
 <br/>
 
-[![Live Demo](https://img.shields.io/badge/🌐_Live_Demo-checkmate--v.com-3DB4DD?style=for-the-badge)](https://checkmate-v.com)
+[![Status](https://img.shields.io/badge/⏸️_운영_일시_중단-재개_예정-EAB308?style=for-the-badge)](https://checkmate-v.com)
 [![Backend](https://img.shields.io/badge/Backend-Repo-04384A?style=for-the-badge&logo=github&logoColor=white)](https://github.com/404checkmate/checkmate-backend)
 
 `React 19` · `Vite` · `React Router v7` · `Tailwind CSS v4` · `Three.js`
+
+<br/>
+
+> ⏸️ **운영 일시 중단(재개 예정)** — 백엔드 API가 중단되어 라이브 데모는 현재 동작하지 않습니다. 데이터는 보존되어 있습니다.
+> *Paused; backend API is down so the live demo won't work for now. Data preserved, relaunch planned.*
 
 </div>
 
@@ -64,6 +69,9 @@
 - 🎭 **54가지 여행 스타일 테스트** — 결과 캐릭터 저장·공유
 - 👥 **친구 공동 편집** — 초대 링크로 체크리스트 실시간 공동 작업
 - 🔓 **게스트 프리뷰** — 로그인 없이 미리보기, 저장 시점에만 로그인 (Supabase OAuth)
+- 🗺️ **국가별 큐레이션 아티클** — 여행지별 준비 정보에서 체크리스트로 연결
+- 💰 **제휴 수익화** — 준비물 항목에 쿠팡·마이리얼트립 구매/예약 버튼 (CPS)
+- 📊 **관리자 대시보드** — 퍼널·채널·저장·제휴 클릭 지표 실시간 집계
 
 ---
 
@@ -147,7 +155,7 @@ src/
 ---
 
 ## 🔗 관련 링크 · Links
-- 🌐 **Live**: [checkmate-v.com](https://checkmate-v.com)
+- ⏸️ **Live**: [checkmate-v.com](https://checkmate-v.com) — 운영 일시 중단(재개 예정) · Paused, relaunch planned
 - ⚙️ **Backend**: [404checkmate/checkmate-backend](https://github.com/404checkmate/checkmate-backend)
 
 <div align="center">
