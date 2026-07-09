@@ -10,15 +10,15 @@
 
 <br/>
 
-[![Status](https://img.shields.io/badge/⏸️_운영_일시_중단-재개_예정-EAB308?style=for-the-badge)](https://checkmate-v.com)
+[![Status](https://img.shields.io/badge/🟢_Live-checkmate--v.com-22C55E?style=for-the-badge)](https://checkmate-v.com)
 [![Backend](https://img.shields.io/badge/Backend-Repo-04384A?style=for-the-badge&logo=github&logoColor=white)](https://github.com/404checkmate/checkmate-backend)
 
 `React 19` · `Vite` · `React Router v7` · `Tailwind CSS v4` · `Three.js`
 
 <br/>
 
-> ⏸️ **운영 일시 중단(재개 예정)** — 백엔드 API가 중단되어 라이브 데모는 현재 동작하지 않습니다. 데이터는 보존되어 있습니다.
-> *Paused; backend API is down so the live demo won't work for now. Data preserved, relaunch planned.*
+> 🟢 **운영 중 · Live** — [checkmate-v.com](https://checkmate-v.com) 에서 이용 가능합니다.
+> *Live at checkmate-v.com.*
 
 </div>
 
@@ -155,7 +155,7 @@ src/
 ---
 
 ## 🔗 관련 링크 · Links
-- ⏸️ **Live**: [checkmate-v.com](https://checkmate-v.com) — 운영 일시 중단(재개 예정) · Paused, relaunch planned
+- 🟢 **Live**: [checkmate-v.com](https://checkmate-v.com) — 운영 중 · Live
 - ⚙️ **Backend**: [404checkmate/checkmate-backend](https://github.com/404checkmate/checkmate-backend)
 
 <div align="center">
