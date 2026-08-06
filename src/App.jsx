@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { BrowserRouter } from 'react-router-dom'
 import { Analytics } from '@vercel/analytics/react'
+import { SpeedInsights } from '@vercel/speed-insights/react'
 import AppRoutes from '@/router'
 import { trackEvent } from '@/utils/analyticsTracker'
 import { ga4SetUserId, ga4SetUserProperty } from '@/utils/ga4'
@@ -59,6 +60,7 @@ function App() {
     <BrowserRouter>
       <AppRoutes />
       <Analytics />
+      <SpeedInsights />
     </BrowserRouter>
   )
 }
