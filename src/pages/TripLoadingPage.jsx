@@ -5,7 +5,6 @@ import { loadActiveTripPlan } from '@/utils/tripPlanContextStorage'
 import { buildContextInputFromPlan } from '@/utils/tripSearchUtils'
 import { trackEvent } from '@/utils/analyticsTracker'
 import BrandLogo from '@/components/common/BrandLogo'
-import AdBanner from '@/components/home/AdBanner'
 import StepProgressBarMascot from '@/components/common/StepProgressBarMascot'
 import {
   LOADING_VARIANTS,
@@ -299,11 +298,6 @@ function TripLoadingPage() {
           </p>
           <p className="text-xs text-gray-600 leading-relaxed">{TIPS[tipIndex]}</p>
         </div>
-
-        <div className="mt-4 w-full">
-          <AdBanner />
-        </div>
-
       </div>
 
       {/* ── 하단 브랜딩 (데스크탑만) ── */}
