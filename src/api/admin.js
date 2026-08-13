@@ -1,4 +1,5 @@
 import { apiClient } from '@/api/client'
+import { filenameFromDisposition } from '@/utils/downloadBlob'
 
 /**
  * 관리자 대시보드 지표 API — 백엔드 `admin-metrics` 모듈.
@@ -83,4 +84,45 @@ export async function fetchAdTargeting(range) {
 export async function fetchAffiliateClicks(range) {
   const res = await apiClient.get('/admin/metrics/affiliate-clicks', { params: rangeParams(range) })
   return res.data
+}
+
+/** 내보내기 가능한 데이터셋 목록 `[{ key, label }]` */
+export async function fetchExportDatasets() {
+  const res = await apiClient.get('/admin/metrics/export/datasets')
+  return res.data
+}
+
+/**
+ * 대시보드 지표를 파일로 내려받는다.
+ * @param range  { from, to }
+ * @param format 'csv' | 'json'
+ * @param dataset 'all' 또는 데이터셋 key
+ * @returns { blob, filename }
+ */
+export async function downloadMetricsExport(range, { format = 'csv', dataset = 'all' } = {}) {
+  const res = await apiClient.get('/admin/metrics/export', {
+    params: { ...rangeParams(range), format, dataset },
+    responseType: 'blob',
+  })
+  const suffix = dataset === 'all' ? '' : `-${dataset.replace(/_/g, '-')}`
+  const fallback = `checkmate-metrics${suffix}_${range?.from ?? ''}_${range?.to ?? ''}.${format}`
+  return {
+    blob: res.data,
+    filename: filenameFromDisposition(res.headers?.['content-disposition']) || fallback,
+  }
+}
+
+/**
+ * blob 응답에서는 에러 본문도 Blob 이라 err.response.data.error.message 가 잡히지 않는다.
+ * 서버가 내려준 JSON 에러를 되살려 메시지를 꺼낸다.
+ */
+export async function readBlobErrorMessage(err) {
+  const data = err?.response?.data
+  if (!(data instanceof Blob)) return null
+  try {
+    const parsed = JSON.parse(await data.text())
+    return parsed?.error?.message || parsed?.message || null
+  } catch {
+    return null
+  }
 }

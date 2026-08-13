@@ -28,7 +28,10 @@ import {
   fetchCollab,
   fetchAdTargeting,
   fetchAffiliateClicks,
+  downloadMetricsExport,
+  readBlobErrorMessage,
 } from '@/api/admin'
+import { saveBlob } from '@/utils/downloadBlob'
 
 const PAGE_BG = {
   background: 'linear-gradient(180deg, #F8FAFC 0%, #F1F5F9 100%)',
@@ -102,6 +105,58 @@ function RangePicker({ range, onChange }) {
           className="rounded-lg border border-gray-200 bg-white px-2 py-1.5"
         />
       </div>
+    </div>
+  )
+}
+
+/**
+ * 지표 파일 내보내기 — 현재 선택 기간의 모든 데이터셋을 한 파일로 받는다.
+ * CSV 는 데이터셋마다 `## key` 헤더로 구분된 단일 파일(Excel 바로 열림),
+ * JSON 은 데이터셋별 배열이라 분석 도구에 그대로 넣기 좋다.
+ */
+function ExportButtons({ range }) {
+  const [busy, setBusy] = useState(null) // null | 'csv' | 'json'
+  const [err, setErr] = useState('')
+
+  const run = async (format) => {
+    setBusy(format)
+    setErr('')
+    try {
+      const { blob, filename } = await downloadMetricsExport(range, { format })
+      saveBlob(blob, filename)
+    } catch (e) {
+      const serverMsg = await readBlobErrorMessage(e)
+      setErr(
+        serverMsg ||
+          (e?.response?.status === 403 ? '관리자 권한이 없습니다.' : '다운로드에 실패했습니다.'),
+      )
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  return (
+    <div className="flex flex-col items-end gap-1">
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => run('csv')}
+          disabled={busy !== null}
+          className="rounded-full bg-gray-900 px-4 py-1.5 text-sm font-semibold text-white transition hover:bg-gray-700 disabled:opacity-50"
+        >
+          {busy === 'csv' ? '내보내는 중…' : '↓ CSV 다운로드'}
+        </button>
+        <button
+          type="button"
+          onClick={() => run('json')}
+          disabled={busy !== null}
+          className="rounded-full border border-gray-200 bg-white px-4 py-1.5 text-sm font-semibold text-gray-600 transition hover:bg-gray-50 disabled:opacity-50"
+        >
+          {busy === 'json' ? '…' : 'JSON'}
+        </button>
+      </div>
+      <p className="text-[11px] text-gray-400">선택 기간의 전체 지표 15종</p>
+      {err ? <p className="text-[11px] font-semibold text-red-600">{err}</p> : null}
     </div>
   )
 }
@@ -287,8 +342,9 @@ export default function AdminDashboardPage() {
           </Link>
         </div>
 
-        <div className="mt-4">
+        <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
           <RangePicker range={range} onChange={setRange} />
+          <ExportButtons range={range} />
         </div>
 
         {error ? (
