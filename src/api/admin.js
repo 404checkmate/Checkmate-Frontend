@@ -26,7 +26,12 @@ export async function fetchLogins(range) {
   return res.data
 }
 
-/** 쿼리 4. 유입 채널별 세션 */
+/**
+ * 쿼리 4. 유입 채널별 세션 — referrer 를 매체 단위로 정규화한 뒤 집계.
+ * `{ summary: [{channel, sessions, share_pct}],
+ *    daily: [{day, channel, sessions}],          // 상위 6개 채널 + '기타'
+ *    referrers: [{channel, source, sessions}] }` // 채널별 원본 URL TOP5 (드릴다운)
+ */
 export async function fetchChannels(range) {
   const res = await apiClient.get('/admin/metrics/channels', { params: rangeParams(range) })
   return res.data
