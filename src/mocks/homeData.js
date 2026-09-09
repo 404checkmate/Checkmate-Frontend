@@ -25,7 +25,12 @@ export const FOOTER_SECTIONS = [
   {
     id: 'legal',
     title: '법적 고지',
-    links: ['이용약관', '개인정보처리방침', '운영 정책'],
+    // 실제 페이지가 있는 항목은 { label, href } 로 두면 링크로 렌더된다.
+    links: [
+      { label: '이용약관', href: '/terms' },
+      { label: '개인정보처리방침', href: '/privacy' },
+      { label: '운영 정책', href: '/policy' },
+    ],
   },
   {
     id: 'contact',

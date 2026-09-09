@@ -122,17 +122,26 @@ export default function HomeFooter({ showNoticePreparingToast }) {
                   {section.title}
                 </p>
                 <ul className="space-y-1.5 md:space-y-2">
-                  {section.links.map((link) => (
-                    <li key={link}>
-                      <button
-                        type="button"
-                        onClick={showToast}
-                        className="w-full cursor-pointer break-words border-0 bg-transparent p-0 text-left text-[11px] text-gray-600 transition-colors hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 focus-visible:ring-offset-1 md:text-sm"
-                      >
-                        {link}
-                      </button>
-                    </li>
-                  ))}
+                  {/* 링크는 문자열(준비중) 또는 { label, href }(연결됨) 두 형태를 받는다 */}
+                  {section.links.map((link) => {
+                    const label = typeof link === 'string' ? link : link.label
+                    const href = typeof link === 'string' ? null : link.href
+                    const style =
+                      'w-full cursor-pointer break-words border-0 bg-transparent p-0 text-left text-[11px] text-gray-600 transition-colors hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 focus-visible:ring-offset-1 md:text-sm'
+                    return (
+                      <li key={label}>
+                        {href ? (
+                          <Link to={href} className={`${style} block`}>
+                            {label}
+                          </Link>
+                        ) : (
+                          <button type="button" onClick={showToast} className={style}>
+                            {label}
+                          </button>
+                        )}
+                      </li>
+                    )
+                  })}
                 </ul>
               </div>
             ))}

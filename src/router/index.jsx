@@ -24,6 +24,7 @@ const AdminAffiliatePage = lazy(() => import('@/pages/AdminAffiliatePage'))
 const ErrorPage = lazy(() => import('@/pages/ErrorPage'))
 const PrivacyPage = lazy(() => import('@/pages/PrivacyPage'))
 const TermsPage = lazy(() => import('@/pages/TermsPage'))
+const PolicyPage = lazy(() => import('@/pages/PolicyPage'))
 const CurationArticlePage = lazy(() => import('@/pages/CurationArticlePage'))
 const TravelStyleTestPage = lazy(() => import('@/pages/TravelStyleTestPage'))
 const TravelStyleQuestionsPage = lazy(() => import('@/pages/TravelStyleQuestionsPage'))
@@ -118,6 +119,7 @@ const AppRoutes = () => {
     // 법적 고지 - Header/Footer 없는 단독 페이지 (누구나 접근 가능)
     { path: '/privacy', element: withSuspense(<PrivacyPage />) },
     { path: '/terms',   element: withSuspense(<TermsPage />) },
+    { path: '/policy',  element: withSuspense(<PolicyPage />) },
 
     // Fallback - 정의되지 않은 URL → 404 페이지로 이동
     {
