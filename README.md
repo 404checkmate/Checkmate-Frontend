@@ -150,6 +150,9 @@ src/
 ## ☁️ 배포 · Deployment
 - **Vercel** 에 배포 (정적 `dist` 호스팅 + `/api` 프록시 리라이트로 백엔드 연결)
 - `main` 브랜치 푸시 시 자동 배포
+- 요청 경로: `checkmate-v.com/api/*` → `vercel.json` 리라이트 → `api.checkmate-v.com/api/*`
+  백엔드는 2026-09-09 AWS EC2 → **Render** 로 이전했지만, 이 도메인이 유지되어
+  **프론트 코드는 한 줄도 바뀌지 않았습니다**
 - SPA 라우팅을 위한 rewrite 설정으로 새로고침 404 방지 (`vercel.json`)
 
 ---
