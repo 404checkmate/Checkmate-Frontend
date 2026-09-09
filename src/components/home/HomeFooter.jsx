@@ -10,6 +10,35 @@ import {
 
 function noopFooterAction() {}
 
+/**
+ * 푸터 링크 하나를 렌더한다.
+ *
+ * href 가 없거나 '#' 이면 "준비중" 안내(button)로 남기고,
+ * 내부 경로는 <Link>, 외부 URL 은 <a target="_blank"> 로 렌더한다.
+ * 외부 URL 을 <Link> 로 넘기면 라우터가 내부 경로로 해석해 404 가 된다.
+ */
+function FooterLink({ href, className, onPlaceholder, children }) {
+  if (!href || href === '#') {
+    return (
+      <button type="button" onClick={onPlaceholder ?? noopFooterAction} className={className}>
+        {children}
+      </button>
+    )
+  }
+  if (/^https?:\/\//.test(href)) {
+    return (
+      <a href={href} target="_blank" rel="noopener noreferrer" className={className}>
+        {children}
+      </a>
+    )
+  }
+  return (
+    <Link to={href} className={className}>
+      {children}
+    </Link>
+  )
+}
+
 function SocialIcon({ icon, className = 'h-5 w-5' }) {
   if (icon === 'linkedin') {
     return (
@@ -49,22 +78,13 @@ function LegalFooterLinks({ className = '', nonInteractive = false, onPlaceholde
       {FOOTER_BOTTOM_LINKS.map((link, idx) => (
         <span key={link.label} className="inline-flex items-center gap-x-2">
           {idx > 0 && <span className="text-gray-200 select-none" aria-hidden>|</span>}
-          {link.href && link.href !== '#' ? (
-            <Link
-              to={link.href}
-              className="transition-colors hover:text-gray-600"
-            >
-              {link.label}
-            </Link>
-          ) : (
-            <button
-              type="button"
-              onClick={onPlaceholderAction ?? noopFooterAction}
-              className="cursor-pointer border-0 bg-transparent p-0 text-inherit transition-colors hover:text-gray-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 focus-visible:ring-offset-1"
-            >
-              {link.label}
-            </button>
-          )}
+          <FooterLink
+            href={link.href}
+            onPlaceholder={onPlaceholderAction}
+            className="cursor-pointer border-0 bg-transparent p-0 text-inherit transition-colors hover:text-gray-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 focus-visible:ring-offset-1"
+          >
+            {link.label}
+          </FooterLink>
         </span>
       ))}
     </nav>
@@ -130,15 +150,13 @@ export default function HomeFooter({ showNoticePreparingToast }) {
                       'w-full cursor-pointer break-words border-0 bg-transparent p-0 text-left text-[11px] text-gray-600 transition-colors hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 focus-visible:ring-offset-1 md:text-sm'
                     return (
                       <li key={label}>
-                        {href ? (
-                          <Link to={href} className={`${style} block`}>
-                            {label}
-                          </Link>
-                        ) : (
-                          <button type="button" onClick={showToast} className={style}>
-                            {label}
-                          </button>
-                        )}
+                        <FooterLink
+                          href={href}
+                          onPlaceholder={showToast}
+                          className={href ? `${style} block` : style}
+                        >
+                          {label}
+                        </FooterLink>
                       </li>
                     )
                   })}

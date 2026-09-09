@@ -5,8 +5,15 @@
 
 import homeHeroOceanSunsetUrl from '@/assets/home-hero-ocean-sunset.png'
 
+/**
+ * 공개 문의 경로. 개인 메일 대신 저장소 Issues 로 받는다.
+ * 개인정보처리방침·운영 정책 본문(legalConsentCopy.js)에도 같은 주소를 안내하므로
+ * 바꿀 때 함께 수정할 것.
+ */
+export const CONTACT_ISSUES_URL = 'https://github.com/404checkmate/checkmate-backend/issues'
+
 export const FOOTER_BOTTOM_LINKS = [
-  { label: '문의하기', href: '#' },
+  { label: '문의하기', href: CONTACT_ISSUES_URL },
   { label: '개인정보 처리방침', href: '/privacy' },
   { label: '서비스 이용약관', href: '/terms' },
 ]
@@ -35,7 +42,11 @@ export const FOOTER_SECTIONS = [
   {
     id: 'contact',
     title: '문의',
-    links: ['제휴·협력', 'B2B 문의', 'press@checkmate.app'],
+    links: [
+      '제휴·협력',
+      'B2B 문의',
+      { label: 'GitHub Issues', href: CONTACT_ISSUES_URL },
+    ],
   },
 ]
 
