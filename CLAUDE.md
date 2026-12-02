@@ -10,9 +10,14 @@ npm run build        # Production build (runs fetch-content prebuild first)
 npm run lint         # ESLint
 npm run preview      # Preview production build locally
 npm run fetch-content  # Fetch curated article data (runs automatically before build)
+npm run test:smoke   # Playwright smoke tests against production (SMOKE_BASE_URL to override)
 ```
 
-There is no test suite — no `npm test` command exists.
+There are no unit tests. `e2e/smoke.spec.js` is a production smoke suite: home loads, the guest flow (country → dates → companion → style → search) produces a checklist with template + AI ("MATE 추천") items, and the Google/Kakao buttons start Supabase OAuth (the authorize request is aborted, so no real login).
+
+- `e2e/fixtures.js` blocks `/api/analytics/events` and Vercel Analytics so test visits don't pollute the admin dashboard. Use `test`/`expect` from there, not from `@playwright/test`.
+- The guest test calls the real `generate-from-context` once per run (cached by context hash, so OpenAI cost is ~0).
+- CI: `.github/workflows/ci.yml` (PR: `vite build`; lint is report-only until the existing 64 errors are fixed) and `.github/workflows/smoke.yml` (runs after each Vercel **Production** deployment, or manually).
 
 ## Environment Setup
 
