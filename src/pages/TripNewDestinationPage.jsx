@@ -43,6 +43,20 @@ const TRIP_FLOW_PAGE_BG_STYLE = {
   `,
 }
 
+/** 섹션이 상단 진행률 바(72px) 아래에 오도록 스크롤한다. 푸터 아래로는 넘어가지 않는다. */
+function scrollToSection(ref) {
+  setTimeout(() => {
+    if (!ref.current) return
+    const BAR_H = 72
+    const target = ref.current.getBoundingClientRect().top + window.scrollY - BAR_H
+    const footer = document.querySelector('footer')
+    const maxY = footer
+      ? footer.getBoundingClientRect().top + window.scrollY - window.innerHeight
+      : document.documentElement.scrollHeight - window.innerHeight
+    window.scrollTo({ top: Math.min(Math.max(0, target), Math.max(0, maxY)), behavior: 'smooth' })
+  }, 200)
+}
+
 function TripNewDestinationPageInner({ navState }) {
   const navigate = useNavigate()
 
@@ -188,14 +202,14 @@ function TripNewDestinationPageInner({ navState }) {
     const prev = prevSelectedCountryRef.current
     prevSelectedCountryRef.current = selectedCountry
     if (!prev && selectedCountry) scrollToSection(step2Ref)
-  }, [selectedCountry]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [selectedCountry])
 
   const prevSection3Ref = useRef(false)
   useEffect(() => {
     const prev = prevSection3Ref.current
     prevSection3Ref.current = dateSectionOk
     if (!prev && dateSectionOk) scrollToSection(step3Ref)
-  }, [dateSectionOk]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [dateSectionOk])
 
   const prevStep3ConfirmedRef = useRef(false)
   useEffect(() => {
@@ -205,7 +219,7 @@ function TripNewDestinationPageInner({ navState }) {
       setSection4Visible(true)
       scrollToSection(step4Ref)
     }
-  }, [step3Confirmed]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [step3Confirmed])
 
   const prevHasCompanionRef = useRef(false)
   useEffect(() => {
@@ -216,7 +230,7 @@ function TripNewDestinationPageInner({ navState }) {
       setSection5Visible(true)
       scrollToSection(step5Ref)
     }
-  }, [companionIds.length]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [companionIds.length])
 
   // ─── 자동완성 파생 ─────────────────────────────────────────────────────────
   const suggestions = useMemo(() => {
@@ -245,18 +259,6 @@ function TripNewDestinationPageInner({ navState }) {
   }, [selectedCountry, additionalInput, countryOptions])
 
   // ─── 유틸 ──────────────────────────────────────────────────────────────────
-  const scrollToSection = (ref) => {
-    setTimeout(() => {
-      if (!ref.current) return
-      const BAR_H = 72
-      const target = ref.current.getBoundingClientRect().top + window.scrollY - BAR_H
-      const footer = document.querySelector('footer')
-      const maxY = footer
-        ? footer.getBoundingClientRect().top + window.scrollY - window.innerHeight
-        : document.documentElement.scrollHeight - window.innerHeight
-      window.scrollTo({ top: Math.min(Math.max(0, target), Math.max(0, maxY)), behavior: 'smooth' })
-    }, 200)
-  }
 
   // ─── 여행지 선택 핸들러 ────────────────────────────────────────────────────
   const confirmCountry = (c) => {

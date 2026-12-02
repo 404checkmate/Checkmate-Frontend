@@ -118,25 +118,6 @@ function useActiveSection(sectionIds) {
   return active
 }
 
-function useCountUp(value, duration = 700) {
-  const [display, setDisplay] = useState(value)
-  const prev = useRef(value)
-  useEffect(() => {
-    let raf = 0
-    const start = prev.current, end = value, t0 = performance.now()
-    const tick = (t) => {
-      const k = Math.min(1, (t - t0) / duration)
-      const eased = 1 - Math.pow(1 - k, 3)
-      setDisplay(Math.round(start + (end - start) * eased))
-      if (k < 1) raf = requestAnimationFrame(tick)
-    }
-    raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
-  }, [value, duration])
-  useEffect(() => { prev.current = value }, [value])
-  return display
-}
-
 /* ════════════════════════════════════════════
    Atoms
 ════════════════════════════════════════════ */
@@ -487,7 +468,6 @@ function Article({ data, checked, toggle }) {
     <article className="cur-editorial">
       {data.sections.map((section, idx) => {
         const isAppsSection = section.id === 'apps'
-        const imageLeft = idx % 2 === 0
         const paragraphs = (section.body.includes('<br/>')
           ? section.body.split('<br/><br/>')
           : section.body.split('\n\n')
@@ -586,8 +566,6 @@ const PREP_TYPE_LABEL = {
 }
 
 function ChecklistSection({ data, checked, toggle, onSaveAll, shake, setShake, onSave, saving }) {
-  const flatItems = useMemo(() => buildFlatItems(data.checklist), [data])
-  const total = flatItems.length
   const done = Object.values(checked).filter(Boolean).length
   const [collapsed, setCollapsed] = useState(() => new Set())
   const toggleCollapse = useCallback((cat) => {

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { getSupabaseClient } from '@/lib/supabase'
 import { getMe } from '@/api/auth'
 import { subscribeTripChanges } from '@/lib/tripSyncBus'
@@ -15,7 +15,10 @@ import { subscribeTripChanges } from '@/lib/tripSyncBus'
  */
 export function useTripRealtimeSync({ tripId, onRemoteChange }) {
   const onRemoteRef = useRef(onRemoteChange)
-  onRemoteRef.current = onRemoteChange
+  // 최신 콜백을 ref 에 둔다. 렌더 중이 아니라 커밋 직후(구독 effect 보다 먼저) 갱신.
+  useLayoutEffect(() => {
+    onRemoteRef.current = onRemoteChange
+  })
 
   useEffect(() => {
     if (!tripId || !/^\d+$/.test(String(tripId))) return undefined

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { createTripInvite, listTripMembers, removeTripMember, addTripMember, buildTripInviteUrl } from '@/api/tripMembers'
 import { listFriends } from '@/api/friends'
 import { getMe } from '@/api/auth'
@@ -131,7 +131,7 @@ export default function TripMembersSheet({ tripId, open, onClose }) {
       await removeTripMember(tripId, member.userId)
       if (isSelf) {
         // 나가기 — 더 이상 접근 불가하므로 보관함 목록으로
-        window.location.href = '/guide-archives'
+        window.location.assign('/guide-archives')
         return
       }
       setMembers((prev) => prev.filter((m) => m.userId !== member.userId))

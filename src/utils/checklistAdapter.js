@@ -64,7 +64,7 @@ function makeItemId(raw, categoryCode, idx) {
     .trim()
     .toLowerCase()
     .replace(/\s+/g, '-')
-    .replace(/[^\w가-힣\-]/g, '')
+    .replace(/[^\w가-힣-]/g, '')
   return `cm-${categoryCode}-${slug || 'item'}-${idx}`
 }
 

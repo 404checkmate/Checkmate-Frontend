@@ -23,12 +23,6 @@ const NICKNAME_MAX = 12
 const ONBOARDING_FINISH_BTN_CLASS =
   'mt-8 w-full rounded-xl bg-amber-400 py-4 text-base font-bold text-gray-900 shadow-lg shadow-amber-900/15 transition hover:bg-amber-500 hover:shadow-md disabled:cursor-not-allowed disabled:bg-gray-300 disabled:shadow-none'
 
-function parseIsoDate(iso) {
-  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null
-  const [y, m, d] = iso.split('-').map(Number)
-  return new Date(y, m - 1, d, 12, 0, 0, 0)
-}
-
 function isoToLabel(iso) {
   if (!iso) return ''
   const [y, m, d] = iso.split('-')

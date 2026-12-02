@@ -1,16 +1,6 @@
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
-
-const ACK_KEY = 'cm_affiliate_disclosure_ack'
-
-/** 사용자가 "다시 보지 않기"로 고지를 확인했는지 */
-export function hasAckedDisclosure() {
-  try {
-    return localStorage.getItem(ACK_KEY) === '1'
-  } catch {
-    return false
-  }
-}
+import { markDisclosureAcked } from '@/utils/affiliateDisclosureStorage'
 
 const PROVIDER_LABEL = {
   coupang: '쿠팡 파트너스',
@@ -26,11 +16,7 @@ export default function AffiliateDisclosureModal({ provider, onConfirm, onCancel
   const label = PROVIDER_LABEL[provider] ?? '제휴'
 
   const confirm = () => {
-    if (dontShow) {
-      try {
-        localStorage.setItem(ACK_KEY, '1')
-      } catch {}
-    }
+    if (dontShow) markDisclosureAcked()
     onConfirm()
   }
 

@@ -1,6 +1,6 @@
 import 'dotenv/config'
 import { Client } from '@notionhq/client'
-import { writeFileSync, mkdirSync, readdirSync, unlinkSync, existsSync } from 'fs'
+import { writeFileSync, mkdirSync, readdirSync, unlinkSync } from 'fs'
 import { join, dirname, extname } from 'path'
 import { fileURLToPath } from 'url'
 
@@ -87,16 +87,6 @@ function getUrl(prop) {
 function getMultiSelect(prop) {
   if (!prop || prop.type !== 'multi_select') return []
   return prop.multi_select.map((s) => s.name)
-}
-
-function getNumber(prop) {
-  if (!prop || prop.type !== 'number') return 0
-  return prop.number ?? 0
-}
-
-function getCheckbox(prop) {
-  if (!prop || prop.type !== 'checkbox') return false
-  return prop.checkbox
 }
 
 function getRelationIds(prop) {

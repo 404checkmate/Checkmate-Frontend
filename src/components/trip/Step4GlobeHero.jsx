@@ -74,6 +74,8 @@ function LivingGlobe({ mouse }) {
 function TransparentClear() {
   const { scene, gl } = useThree()
   useLayoutEffect(() => {
+    // three.js 장면 객체는 원래 직접 바꿔서 쓰는 외부 객체다 (React 상태가 아님).
+    // eslint-disable-next-line react-hooks/immutability
     scene.background = null
     gl.setClearColor(0x000000, 0)
   }, [scene, gl])
