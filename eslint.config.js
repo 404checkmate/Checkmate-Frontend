@@ -23,7 +23,12 @@ export default defineConfig([
       },
     },
     rules: {
-      'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
+      'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]', argsIgnorePattern: '^_' }],
+      // storage 접근 등 실패해도 무시하는 catch {} 는 의도된 것.
+      'no-empty': ['error', { allowEmptyCatch: true }],
+      // React Compiler 용 권장 규칙. 이 프로젝트는 컴파일러를 쓰지 않고, 걸리는 곳은
+      // "fetch 전에 loading=true", "경로가 바뀌면 메뉴 닫기" 같은 의도된 패턴이라 경고로만 둔다.
+      'react-hooks/set-state-in-effect': 'warn',
     },
   },
   {

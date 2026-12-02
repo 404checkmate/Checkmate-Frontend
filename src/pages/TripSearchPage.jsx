@@ -12,7 +12,7 @@ import { useGuestTripUpgrade } from '@/hooks/useGuestTripUpgrade'
 import { CATEGORIES, TRIP_SEARCH_CONTEXT } from '@/mocks/searchData'
 import { getTabCategories } from '@/utils/checklistAdapter'
 import { normalizeItemCategory, sortItemsForDisplay, buildSubcategoryGroups } from '@/utils/tripSearchUtils'
-import { buildGuideArchiveDateLine, buildGuideArchiveListTitle } from '@/utils/guideArchivePresentation'
+import { buildGuideArchiveDateLine } from '@/utils/guideArchivePresentation'
 import {
   TRIP_MINT_PAGE_BACKGROUND_STYLE,
   TRIP_SEARCH_MERGE_PAGE_BACKGROUND_STYLE,
@@ -47,7 +47,7 @@ function TripSearchInner({ tripId }) {
 
   const [retryTick, setRetryTick] = useState(0)
   const prefetchedItems = location.state?.prefetchedItems ?? null
-  const { loadState, setLoadState, apiItems, apiSummary } = useChecklistLoad(tripId, retryTick, prefetchedItems)
+  const { loadState, setLoadState, apiItems } = useChecklistLoad(tripId, retryTick, prefetchedItems)
 
   // ── UI 상태 ────────────────────────────────────────────
   const [selectedCategory, setSelectedCategory] = useState('supplies')
@@ -119,10 +119,6 @@ function TripSearchInner({ tripId }) {
   })
 
   // ── 파생 카운트 ────────────────────────────────────────
-  const totalItemCount = sourceItems.length
-  const aiRecommendCount = sourceItemsRaw.filter(
-    (i) => i.category === 'ai_recommend' || i.prepType === 'ai_recommend' || i.source === 'llm' || i.source === 'curation',
-  ).length
   const visibleItemCount = selectedCategory === 'all' ? sourceItems.length : singleCategoryItems.length
 
   // ── 헤더 파생값 ───────────────────────────────────────
@@ -137,10 +133,6 @@ function TripSearchInner({ tripId }) {
   const categoryCardHeading = isArchiveMode ? '카테고리별 추가 선택' : '카테고리별 선택'
   const headerDateLine =
     mergeToArchive && archiveEntry ? buildGuideArchiveDateLine(archiveEntry) : tripDateLabel || ''
-  const headerDescription =
-    mergeToArchive && archiveEntry
-      ? `「${buildGuideArchiveListTitle(archiveEntry)}」에 담을 준비물을 고르세요.`
-      : '맞춤 준비 항목을 확인하고 나의 체크리스트에 담아보세요!'
   const pageBackgroundStyle = isArchiveMode
     ? TRIP_SEARCH_MERGE_PAGE_BACKGROUND_STYLE
     : TRIP_MINT_PAGE_BACKGROUND_STYLE

@@ -241,17 +241,18 @@ export default function GuideArchiveChecklistView({ tripId, entry, companions = 
 
   // 제목 인라인 수정 — 실제 저장된 보관함(서버 id)만 가능. 낙관적 갱신 후 PATCH.
   const titleEditable = !isPreview && /^\d+$/.test(String(entry?.id ?? ''))
+  const entryId = entry?.id
   const handleSaveTitle = useCallback(async (name) => {
     const prev = title
     setTitleOverride(name)
     try {
-      await updateGuideArchive(entry.id, { name })
+      await updateGuideArchive(entryId, { name })
       onArchiveMutated?.()
       trackEvent('edit_text', { trip_id: tripId, field: 'archive_title' })
     } catch {
       setTitleOverride(prev) // 실패 롤백
     }
-  }, [entry?.id, title, tripId, onArchiveMutated])
+  }, [entryId, title, tripId, onArchiveMutated])
 
   // ── 모달/필터 효과 ─────────────────────────────────────
   const closeAllModals = useCallback(() => {

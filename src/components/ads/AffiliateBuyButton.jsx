@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { trackEvent } from '@/utils/analyticsTracker'
-import AffiliateDisclosureModal, { hasAckedDisclosure } from './AffiliateDisclosureModal'
+import { hasAckedDisclosure } from '@/utils/affiliateDisclosureStorage'
+import AffiliateDisclosureModal from './AffiliateDisclosureModal'
 
 /**
  * 항목 박스용 제휴 구매/예약 버튼.

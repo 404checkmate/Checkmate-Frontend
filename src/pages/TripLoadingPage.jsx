@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate, useParams, useLocation } from 'react-router-dom'
 import { generateChecklist, getGenerateStatus, generateChecklistFromContext } from '@/api/checklists'
 import { loadActiveTripPlan } from '@/utils/tripPlanContextStorage'
@@ -25,11 +25,8 @@ function TripLoadingPage() {
   const [generateError, setGenerateError] = useState(false)
 
   /** 이 페이지 방문당 1회만 고정 (진행률과 무관하게 문구 변경 없음) */
-  const variantIndex = useMemo(
-    () => Math.floor(Math.random() * LOADING_VARIANTS.length),
-    []
-  )
-  const tipIndex = useMemo(() => Math.floor(Math.random() * TIPS.length), [])
+  const [variantIndex] = useState(() => Math.floor(Math.random() * LOADING_VARIANTS.length))
+  const [tipIndex] = useState(() => Math.floor(Math.random() * TIPS.length))
 
   const v = LOADING_VARIANTS[variantIndex]
 

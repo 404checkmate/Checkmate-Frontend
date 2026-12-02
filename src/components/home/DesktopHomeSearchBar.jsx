@@ -470,6 +470,22 @@ export default function DesktopHomeSearchBar() {
     return () => document.removeEventListener('mousedown', handlePointerDown)
   }, [])
 
+  // 아래 effect 들에서 호출하므로 effect 보다 먼저 선언한다.
+  const confirmCountry = (c) => {
+    setSelectedCountry(c)
+    setCountryQuery('')
+    setPickerPhase('country')
+    setDraftCountry(null)
+    // 국가가 바뀌면 이후 섹션 데이터 초기화
+    setStartDate('')
+    setEndDate('')
+    setAdditionalDests([])
+    setAdditionalInput('')
+    setCompanionIds([])
+    setStyleIds([])
+    setActiveSection('dates')
+  }
+
   // CurationArticlePage에서 preselectedCountry로 진입 시 국가 자동 선택
   useEffect(() => {
     const country = location.state?.preselectedCountry
@@ -492,7 +508,7 @@ export default function DesktopHomeSearchBar() {
       setCountryQuery(name)
       setActiveSection('country')
     }
-  }, [countryOptions, location.state]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [countryOptions, location.state])
 
   // 여행 스타일 테스트 결과에서 추천 여행지로 진입 시 국가 자동 선택 + 날짜 드롭다운 오픈
   useEffect(() => {
@@ -510,7 +526,7 @@ export default function DesktopHomeSearchBar() {
       city: arrival?.city ?? found.city,
       iata: arrival?.iata ?? found.iata,
     })
-  }, [countryOptions, location.state?.prefilledDestination]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [countryOptions, location.state?.prefilledDestination])
 
   // Reset downstream fields when country is cleared
   useEffect(() => {
@@ -559,21 +575,6 @@ export default function DesktopHomeSearchBar() {
     const filtered = query ? filterArrivalsByQuery(all, query) : all
     return filtered.filter((a) => a.city !== selectedCountry.city)
   }, [selectedCountry, additionalInput, countryOptions])
-
-  const confirmCountry = (c) => {
-    setSelectedCountry(c)
-    setCountryQuery('')
-    setPickerPhase('country')
-    setDraftCountry(null)
-    // 국가가 바뀌면 이후 섹션 데이터 초기화
-    setStartDate('')
-    setEndDate('')
-    setAdditionalDests([])
-    setAdditionalInput('')
-    setCompanionIds([])
-    setStyleIds([])
-    setActiveSection('dates')
-  }
 
   const handlePickCountry = (c) => {
     const arrivals = getArrivalsForCountry(c)
@@ -626,11 +627,6 @@ export default function DesktopHomeSearchBar() {
     setAdditionalDests((prev) =>
       prev.includes(city) ? prev.filter((c) => c !== city) : [...prev, city]
     )
-  }
-
-  const confirmExtraDests = () => {
-    setAdditionalInput('')
-    setActiveSection(null)
   }
 
   // Display values

@@ -17,7 +17,7 @@ There are no unit tests. `e2e/smoke.spec.js` is a production smoke suite: home l
 
 - `e2e/fixtures.js` blocks `/api/analytics/events` and Vercel Analytics so test visits don't pollute the admin dashboard. Use `test`/`expect` from there, not from `@playwright/test`.
 - The guest test calls the real `generate-from-context` once per run (cached by context hash, so OpenAI cost is ~0).
-- CI: `.github/workflows/ci.yml` (PR: `vite build`; lint is report-only until the existing 64 errors are fixed) and `.github/workflows/smoke.yml` (runs after each Vercel **Production** deployment, or manually).
+- CI: `.github/workflows/ci.yml` (PR: `vite build` + `npm run lint`; lint errors fail the PR, warnings don't — `react-hooks/set-state-in-effect` is deliberately a warning) and `.github/workflows/smoke.yml` (runs after each Vercel **Production** deployment, or manually).
 
 ## Environment Setup
 
