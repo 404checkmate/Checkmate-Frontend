@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  check:
+    name: build · lint
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: 의존성 설치
+        run: npm ci
+
+      # `npm run build` 는 prebuild 로 Notion 콘텐츠를 받아오므로(키 필요) vite build 만 돌린다.
+      - name: 빌드
+        run: npx vite build
+        env:
+          VITE_API_BASE_URL: https://api.checkmate-v.com/api # 빌드 확인용 값
+
+      # 기존 코드에 lint 오류가 64건 있어 당장은 결과만 보여 주고 PR 을 막지 않는다.
+      # 오류를 정리한 뒤 continue-on-error 를 지우면 막는 검사로 바뀐다.
+      - name: Lint (참고용)
+        run: npm run lint
+        continue-on-error: true
