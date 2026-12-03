@@ -1,6 +1,19 @@
 {
   "rewrites": [
     { "source": "/api/:path*", "destination": "https://api.checkmate-v.com/api/:path*" },
+    {
+      "source": "/travel-style-test/result",
+      "has": [
+        {
+          "type": "query",
+          "key": "r",
+          "value": "(?<combo>(?:activity|culture|food|healing|landmark|nature|nightlife|photo|shopping)_(?:pawn|rook|knight|bishop|queen|king))"
+        }
+      ],
+      "destination": "/share/travel-style/:combo.html"
+    },
+    { "source": "/travel-style-test", "destination": "/share/travel-style-test.html" },
+    { "source": "/curation/:country(china|japan|thailand|usa|vietnam)", "destination": "/share/curation/:country.html" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

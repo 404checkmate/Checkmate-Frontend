@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "fetch-content": "node scripts/fetch-curation.js",
+    "og:images": "node scripts/generate-og-images.mjs",
     "prebuild": "node scripts/fetch-curation.js",
     "test:smoke": "playwright test"
   },
