@@ -115,7 +115,8 @@ export function useTripSearchSave({
     setSelectedForSave(new Set())
     sessionStorage.setItem('lastSavedArchiveId', String(archiveEntryId))
     sessionStorage.removeItem('curationSave')
-    navigate('/guide-archives')
+    // 확인창 문구("해당 체크리스트 화면으로 돌아갑니다")대로, 항목을 더하러 나왔던 그 체크리스트로 (QA C5)
+    navigate(`/trips/${tripId}/guide-archive/${archiveEntryId}`, { replace: true })
   }
 
   const executeNewArchiveSave = async (itemsToSave) => {

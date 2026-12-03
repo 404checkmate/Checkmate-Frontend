@@ -24,8 +24,7 @@ export default function TripSearchSaveModal({ open, onConfirm, onClose, mergeToA
             <>
               저장하시겠습니까?
               <br />
-              <span className="md:hidden">확인을 클릭하면 체크리스트로 전환됩니다</span>
-              <span className="hidden md:inline">확인 버튼을 클릭하면 체크리스트로 전환됩니다</span>
+              확인을 누르면 나의 체크리스트 목록으로 이동해요
             </>
           )}
         </h2>

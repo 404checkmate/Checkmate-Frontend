@@ -66,6 +66,8 @@ export default function GuestGuideArchivePreviewPage() {
   const [leaveGuardOpen, setLeaveGuardOpen] = useState(false)
   const allowLeaveRef = useRef(false)
   const openedTrackedRef = useRef(false)
+  /** 링크(상단 메뉴 등)를 눌러 경고가 떴을 때 가려던 주소 — 없으면 브라우저 뒤로 가기에서 뜬 경고 */
+  const pendingLeaveToRef = useRef(null)
 
   const pending = loadPendingGuestSearch()
   const plan = loadActiveTripPlan()
@@ -98,11 +100,31 @@ export default function GuestGuideArchivePreviewPage() {
       e.preventDefault()
       e.returnValue = ''
     }
+    /**
+     * 화면 안 링크(헤더·하단 탭 메뉴 등)로 나가기 — 예전엔 경고 없이 나갔다 (QA A7).
+     * 캡처 단계에서 기본 동작만 막으면 React Router <Link> 는 이동하지 않고(defaultPrevented 확인),
+     * 링크에 붙은 다른 onClick(모바일 메뉴 닫기 등)은 그대로 돈다.
+     */
+    const handleLinkClickCapture = (e) => {
+      if (allowLeaveRef.current || e.defaultPrevented) return
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+      const anchor = e.target instanceof Element ? e.target.closest('a[href]') : null
+      if (!anchor || anchor.hasAttribute('download')) return
+      if (anchor.target && anchor.target !== '_self') return
+      const url = new URL(anchor.href, window.location.href)
+      if (url.origin !== window.location.origin || url.pathname === window.location.pathname) return
+      e.preventDefault()
+      pendingLeaveToRef.current = `${url.pathname}${url.search}${url.hash}`
+      trackEvent('guest_preview_leave_guard_shown', { trigger: 'link' })
+      setLeaveGuardOpen(true)
+    }
     window.addEventListener('popstate', handlePopState)
     window.addEventListener('beforeunload', handleBeforeUnload)
+    document.addEventListener('click', handleLinkClickCapture, true)
     return () => {
       window.removeEventListener('popstate', handlePopState)
       window.removeEventListener('beforeunload', handleBeforeUnload)
+      document.removeEventListener('click', handleLinkClickCapture, true)
     }
   }, [hasPending])
 
@@ -110,12 +132,24 @@ export default function GuestGuideArchivePreviewPage() {
     return <Navigate to="/trips/guest/search" replace />
   }
 
-  /** 경고를 확인하고 나가기를 선택 — 센티널까지 두 단계 되돌아간다 */
+  /**
+   * 경고를 확인하고 나가기를 선택.
+   * - 뒤로 가기에서 뜬 경고: 센티널까지 두 단계 되돌아간다
+   * - 링크에서 뜬 경고: 가려던 곳으로. 센티널 자리를 바꿔 끼워, 거기서 뒤로 가면 미리보기로 돌아온다
+   */
   const handleLeaveAnyway = () => {
     trackEvent('guest_preview_leave_anyway', {})
     allowLeaveRef.current = true
     setLeaveGuardOpen(false)
-    navigate(-2)
+    const to = pendingLeaveToRef.current
+    pendingLeaveToRef.current = null
+    if (to) navigate(to, { replace: true })
+    else navigate(-2)
+  }
+
+  const closeLeaveGuard = () => {
+    pendingLeaveToRef.current = null
+    setLeaveGuardOpen(false)
   }
 
   const mockEntry = {
@@ -146,6 +180,7 @@ export default function GuestGuideArchivePreviewPage() {
         <button
           type="button"
           onClick={() => {
+            pendingLeaveToRef.current = null
             trackEvent('guest_preview_leave_guard_shown', { trigger: 'back_button' })
             setLeaveGuardOpen(true)
           }}
@@ -184,11 +219,11 @@ export default function GuestGuideArchivePreviewPage() {
       <LeaveGuardModal
         open={leaveGuardOpen}
         onLogin={() => {
-          setLeaveGuardOpen(false)
+          closeLeaveGuard()
           handleLoginRedirect('leave_guard')
         }}
         onLeave={handleLeaveAnyway}
-        onStay={() => setLeaveGuardOpen(false)}
+        onStay={closeLeaveGuard}
       />
     </div>
   )
