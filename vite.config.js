@@ -2,6 +2,7 @@ import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import path from 'path'
+import { sharePagesPlugin } from './scripts/share-pages.mjs'
 
 /**
  * 로컬 개발 시 CORS 를 완전히 우회하기 위한 Vite 프록시 설정.
@@ -20,7 +21,8 @@ export default defineConfig(({ mode }) => {
   const proxyTarget = env.VITE_DEV_PROXY_TARGET || 'http://localhost:8080'
 
   return {
-    plugins: [react(), tailwindcss()],
+    // sharePagesPlugin: 빌드 끝에 링크 미리보기용 HTML(dist/share/) 생성 — vercel.json rewrites 와 짝
+    plugins: [react(), tailwindcss(), sharePagesPlugin()],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, './src'),
