@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from 'react'
-import { useNavigate, useParams, useSearchParams, useLocation } from 'react-router-dom'
+import { Navigate, useNavigate, useParams, useSearchParams, useLocation } from 'react-router-dom'
 
 import { useMobileScrollChromeVisibility } from '@/hooks/useMobileScrollChromeVisibility'
 import { useTripMeta } from '@/hooks/useTripMeta'
@@ -186,6 +186,8 @@ function TripSearchInner({ tripId }) {
   }
 
   // ── 렌더 ──────────────────────────────────────────────
+  if (loadState.status === 'notFound') return <Navigate to="/404" replace />
+
   return (
     <div className="min-h-screen" style={pageBackgroundStyle}>
       <TripSearchBackNav archiveEntryId={archiveEntryId} />
