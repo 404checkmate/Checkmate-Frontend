@@ -7,6 +7,7 @@ import { createGuideArchive } from '@/api/guideArchives'
 import { saveActiveTripId } from '@/utils/activeTripIdStorage'
 import { buildCurationArchiveSnapshot } from '@/utils/tripSearchUtils'
 import { saveEntryChecklistChecks } from '@/utils/guideArchiveEntryChecklistStorage'
+import { buildCurationTripWindow, syncCurationTripPlan } from '@/utils/curationTripPlan'
 
 // 큐레이션 코드 → 여행 자동생성에 쓸 기본 목적지 정보
 const CURATION_COUNTRY_MAP = {
@@ -894,6 +895,7 @@ function CurationArticleContent({ data }) {
         dest: dest || null,
         timestamp: Date.now(),
       }))
+      syncCurationTripPlan(dest)
       navigate('/trips/guest/search')
       return
     }
@@ -906,6 +908,7 @@ function CurationArticleContent({ data }) {
         dest: null,
         timestamp: Date.now(),
       }))
+      syncCurationTripPlan(null)
       navigate('/trips/guest/search')
       return
     }
@@ -913,13 +916,12 @@ function CurationArticleContent({ data }) {
     // 로그인 → 여행 자동생성 + 보관함 바로 생성 → 나의 체크리스트 페이지 이동
     setCurationSaving(true)
     try {
-      const today = new Date().toISOString().slice(0, 10)
-      const nextWeek = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10)
+      const { tripStart, tripEnd } = buildCurationTripWindow()
       const created = await createTrip({
         countryCode: dest.countryCode,
         title: `${dest.country} 여행`,
-        tripStart: today,
-        tripEnd: nextWeek,
+        tripStart,
+        tripEnd,
         bookingStatus: 'not_booked',
         status: 'planning',
         cities: [{ cityIata: dest.iata, orderIndex: 0, isAutoSynced: false }],

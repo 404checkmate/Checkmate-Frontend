@@ -160,11 +160,13 @@ export function useChecklistLoad(tripId, retryTick, prefetchedItems = null) {
       } catch (err1) {
         if (cancelled) return
         const status = err1?.response?.status
-        if (status === 404 || status === 400) {
-          if (await tryContextFallback(`generate-${status}`)) return
-        } else {
-          console.warn('[useChecklistLoad] generateChecklist 실패:', err1?.message ?? err1)
+        // 여행이 없거나(404, 숫자가 아닌 id 는 400) 내 여행이 아니면(403) 화면에서 404 로 보낸다.
+        // 예전엔 로컬 플랜으로 체크리스트를 대신 만들어, 없는 주소에서 다른 여행 항목이 보였다.
+        if (status === 404 || status === 403 || status === 400) {
+          setLoadState({ status: 'notFound', fromApi: false })
+          return
         }
+        console.warn('[useChecklistLoad] generateChecklist 실패:', err1?.message ?? err1)
         const isTimeout = err1?.code === 'ECONNABORTED' || err1?.message?.includes('timeout')
         applyFallback(
           err1?.response?.data?.message ||
