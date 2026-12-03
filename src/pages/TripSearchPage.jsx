@@ -47,7 +47,9 @@ function TripSearchInner({ tripId }) {
 
   const [retryTick, setRetryTick] = useState(0)
   const prefetchedItems = location.state?.prefetchedItems ?? null
-  const { loadState, setLoadState, apiItems } = useChecklistLoad(tripId, retryTick, prefetchedItems)
+  const { loadState, setLoadState, apiItems } = useChecklistLoad(tripId, retryTick, prefetchedItems, {
+    ignoreCuration: Boolean(archiveEntryId),
+  })
 
   // ── UI 상태 ────────────────────────────────────────────
   const [selectedCategory, setSelectedCategory] = useState('supplies')
@@ -92,6 +94,8 @@ function TripSearchInner({ tripId }) {
     selectedCategory,
     singleCategoryItems,
     mergeToArchive,
+    // archiveEntryId 는 URL 에서 바로 알 수 있어, 보관함을 읽기 전에 목록이 먼저 떠도 전부 선택되지 않는다
+    preselectAll: !archiveEntryId,
   })
 
   // ── 저장 훅 ────────────────────────────────────────────

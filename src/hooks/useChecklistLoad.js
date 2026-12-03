@@ -9,7 +9,13 @@ import { loadActiveTripPlan } from '@/utils/tripPlanContextStorage'
 import { buildContextInputFromPlan } from '@/utils/tripSearchUtils'
 import { trackEvent } from '@/utils/analyticsTracker'
 
-export function useChecklistLoad(tripId, retryTick, prefetchedItems = null) {
+/**
+ * @param {{ ignoreCuration?: boolean }} [options]
+ *   ignoreCuration — 보관함 「필수품 추가」(재검색)처럼 이 여행의 후보 목록을 꼭 보여야 할 때 true.
+ *   큐레이션 저장을 하다 만 탭엔 sessionStorage `curationSave` 가 남아, 그대로 두면 이 여행 항목 대신
+ *   큐레이션 항목이 뜬다.
+ */
+export function useChecklistLoad(tripId, retryTick, prefetchedItems = null, { ignoreCuration = false } = {}) {
   const [loadState, setLoadState] = useState({ status: 'loading', fromApi: false })
   const [apiItems, setApiItems] = useState([])
   const [apiSummary, setApiSummary] = useState(null)
@@ -47,7 +53,7 @@ export function useChecklistLoad(tripId, retryTick, prefetchedItems = null) {
       const contextInput = buildContextInputFromPlan(plan)
 
       // 큐레이션 페이지에서 넘어온 경우: tripId 무관하게 처리 (로그인/비로그인 모두)
-      const rawCuration = sessionStorage.getItem('curationSave')
+      const rawCuration = ignoreCuration ? null : sessionStorage.getItem('curationSave')
       if (rawCuration) {
         try {
           const { items: curationItems, countryName } = JSON.parse(rawCuration)
@@ -174,7 +180,7 @@ export function useChecklistLoad(tripId, retryTick, prefetchedItems = null) {
     })()
 
     return () => { cancelled = true }
-  }, [tripId, retryTick, prefetchedItems])
+  }, [tripId, retryTick, prefetchedItems, ignoreCuration])
 
   return { loadState, setLoadState, apiItems, apiSummary }
 }

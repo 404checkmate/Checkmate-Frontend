@@ -9,16 +9,21 @@ export function useChecklistSelection({
   selectedCategory,
   singleCategoryItems,
   mergeToArchive,
+  // 처음 목록이 뜰 때 전부 선택해 둘지. 보관함의 「필수품 추가」(재검색)에선 false —
+  // 거기서 보관함에 없는 항목은 처음에 안 고른 것이나 일부러 지운 것이라, 전부 골라 두면
+  // 그대로 저장했을 때 지운 항목까지 되살아난다(QA C9). 더할 항목만 직접 고르게 한다.
+  preselectAll = true,
 }) {
   const [selectedForSave, setSelectedForSave] = useState(() => new Set())
   const autoSelectDoneRef = useRef(false)
 
   useEffect(() => {
+    if (!preselectAll) return
     if (autoSelectDoneRef.current) return
     if (sourceItems.length === 0) return
     autoSelectDoneRef.current = true
     setSelectedForSave(new Set(sourceItems.map((i) => String(i.id))))
-  }, [sourceItems])
+  }, [sourceItems, preselectAll])
 
   const selectableItemsInView = useMemo(() => {
     const list = selectedCategory === 'all' ? sourceItems : singleCategoryItems
