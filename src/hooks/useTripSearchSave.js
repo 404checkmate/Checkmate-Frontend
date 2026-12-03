@@ -9,7 +9,7 @@ import { loadEntryChecklistChecks, saveEntryChecklistChecks } from '@/utils/guid
 import { loadActiveTripPlan } from '@/utils/tripPlanContextStorage'
 import { saveItemsForTrip, loadSavedItems } from '@/utils/savedTripItems'
 import { mapMockItemToArchiveItem, buildArchiveSnapshot } from '@/utils/tripSearchUtils'
-import { isInExistingArchive } from '@/hooks/useArchiveEntry'
+import { buildExistingArchiveKeySet, isInExistingArchive } from '@/hooks/useArchiveEntry'
 import { savePendingGuestSearch } from '@/utils/pendingGuestSearch'
 import { trackEvent } from '@/utils/analyticsTracker'
 import { ga4Event } from '@/utils/ga4'
@@ -66,14 +66,7 @@ export function useTripSearchSave({
 
   const executeMergeSave = async (itemsToSave) => {
     const existing = archiveEntry.items ?? []
-    const existingSet = (() => {
-      const s = new Set()
-      existing.forEach((i) => {
-        if (i.id) s.add(String(i.id))
-        if (i.title) s.add(`${i.subCategory ?? ''}::${String(i.title ?? '').trim()}`)
-      })
-      return s
-    })()
+    const existingSet = buildExistingArchiveKeySet(existing)
     const additions = itemsToSave.filter((i) => !isInExistingArchive(i, existingSet)).map(mapMockItemToArchiveItem)
     if (additions.length === 0) {
       setSaving(false)
