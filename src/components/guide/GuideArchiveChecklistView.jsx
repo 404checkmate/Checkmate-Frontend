@@ -80,7 +80,7 @@ function isNumericTripId(tripId) {
  *   새로고침·탭 닫기는 저장이 끝날 때까지 브라우저 경고를 띄웁니다.
  * `onArchiveMutated`: 삭제·저장 후 부모가 스토리지에서 entry를 다시 읽을 때 호출합니다.
  */
-export default function GuideArchiveChecklistView({ tripId, entry, companions = [], travelStyles = [], onArchiveMutated, isPreview = false, onItemsChange, onSaveIntent, syncTick = 0 }) {
+export default function GuideArchiveChecklistView({ tripId, entry, companions = [], travelStyles = [], onArchiveMutated, isPreview = false, onItemsChange, onSaveIntent, syncTick = 0, tripDates = null, onEditTrip }) {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const navBarVisible = useMobileScrollChromeVisibility(true, pathname)
@@ -341,7 +341,13 @@ export default function GuideArchiveChecklistView({ tripId, entry, companions = 
 
   const [titleOverride, setTitleOverride] = useState(null)
   const title = titleOverride ?? (entry?.name?.trim() || buildGuideArchiveListTitle(entry))
-  const dateLine = entry?.via === 'curation' ? '' : buildGuideArchiveDateLine(entry)
+  // tripDates: 서버의 지금 여행 날짜 — 스냅샷 날짜는 저장 당시 값이라 여행 정보를 고친 뒤엔 다를 수 있다
+  const dateLine =
+    entry?.via === 'curation'
+      ? ''
+      : buildGuideArchiveDateLine(
+          tripDates?.start && tripDates?.end ? { ...entry, tripStartDate: tripDates.start, tripEndDate: tripDates.end } : entry,
+        )
 
   // 제목 인라인 수정 — 실제 저장된 보관함(서버 id)만 가능. 낙관적 갱신 후 PATCH.
   const titleEditable = !isPreview && /^\d+$/.test(String(entry?.id ?? ''))
@@ -687,7 +693,7 @@ export default function GuideArchiveChecklistView({ tripId, entry, companions = 
     <>
       <GuideArchiveSaveConfirmModal open={saveConfirmOpen} isSaving={isSaving} onConfirm={performSave} onClose={() => setSaveConfirmOpen(false)} />
       <div className="mx-auto max-w-3xl px-5 pb-36 pt-5 md:px-4 md:pb-28 md:pt-6">
-        <GuideArchiveChecklistHeader title={title} dateLine={dateLine} companions={companions} travelStyles={travelStyles} onSaveTitle={titleEditable ? handleSaveTitle : undefined} />
+        <GuideArchiveChecklistHeader title={title} dateLine={dateLine} companions={companions} travelStyles={travelStyles} onSaveTitle={titleEditable ? handleSaveTitle : undefined} onEditTrip={onEditTrip} />
 
         <GuideArchiveProgressCard checkedCount={checkedCount} total={total} progress={progress} />
 

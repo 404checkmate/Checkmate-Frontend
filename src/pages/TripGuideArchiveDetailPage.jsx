@@ -1,7 +1,10 @@
 import { useParams, useNavigate, useLocation, Navigate } from 'react-router-dom'
 import { useEffect, useRef, useState } from 'react'
 import { fetchGuideArchive } from '@/api/guideArchives'
-import { getTrip } from '@/api/trips'
+import { getTrip, updateTrip } from '@/api/trips'
+import { getMe } from '@/api/auth'
+import TripInfoEditModal from '@/components/guide/TripInfoEditModal'
+import { trackEvent } from '@/utils/analyticsTracker'
 import GuideArchiveChecklistView from '@/components/guide/GuideArchiveChecklistView'
 import TripMembersSheet from '@/components/trip/TripMembersSheet'
 import { useTripRealtimeSync } from '@/hooks/useTripRealtimeSync'
@@ -14,6 +17,16 @@ import { TRIP_GUIDE_ARCHIVE_PAGE_BACKGROUND_STYLE } from '@/utils/tripMintPageBa
  * - GET /guide-archives/:archiveId 단건 엔드포인트로 직접 조회.
  */
 
+/** 서버 Trip → 수정 창·날짜 표시용 (날짜는 YYYY-MM-DD) */
+function toTripInfo(trip) {
+  if (!trip) return null
+  return {
+    title: trip.title ?? '',
+    tripStart: trip.tripStart ? String(trip.tripStart).slice(0, 10) : '',
+    tripEnd: trip.tripEnd ? String(trip.tripEnd).slice(0, 10) : '',
+  }
+}
+
 function TripGuideArchiveDetailInner({ tripId, entryId }) {
   const navigate = useNavigate()
   const [entry, setEntry] = useState(null)
@@ -24,6 +37,10 @@ function TripGuideArchiveDetailInner({ tripId, entryId }) {
   const [archiveRevision, setArchiveRevision] = useState(0)
   const [tripCompanions, setTripCompanions] = useState([])
   const [tripStyles, setTripStyles] = useState([])
+  /** 여행 정보(이름·날짜) — 수정 창 초기값과 날짜 표시에 씀. 수정은 여행을 만든 사람만 (서버도 403) */
+  const [tripInfo, setTripInfo] = useState(null)
+  const [isTripOwner, setIsTripOwner] = useState(false)
+  const [tripEditOpen, setTripEditOpen] = useState(false)
   const [membersOpen, setMembersOpen] = useState(false)
   const [remoteNotice, setRemoteNotice] = useState('')
   // syncTick: 모든 원격 변경에서 증가 → 서버 체크/멤버 상태를 가볍게 다시 읽는다 (스피너 없음).
@@ -62,9 +79,12 @@ function TripGuideArchiveDetailInner({ tripId, entryId }) {
   useEffect(() => {
     if (!tripId) return
     let cancelled = false
-    getTrip(tripId)
-      .then((trip) => {
+    // 내 id 를 몰라도 여행 정보는 보여 줘야 하니 getMe 실패는 삼킨다 (수정 버튼만 안 보임)
+    Promise.all([getTrip(tripId), getMe().catch(() => null)])
+      .then(([trip, me]) => {
         if (cancelled) return
+        setTripInfo(toTripInfo(trip))
+        setIsTripOwner(me?.profile?.id != null && trip?.userId != null && String(me.profile.id) === String(trip.userId))
         if (trip?.companions?.length > 0) {
           setTripCompanions(trip.companions.map((c) => c.companionType?.labelKo).filter(Boolean))
         }
@@ -207,7 +227,33 @@ function TripGuideArchiveDetailInner({ tripId, entryId }) {
         companions={entry?.via === 'curation' ? [] : tripCompanions}
         travelStyles={entry?.via === 'curation' ? [] : tripStyles}
         onArchiveMutated={() => setArchiveRevision((n) => n + 1)}
+        tripDates={tripInfo?.tripStart && tripInfo?.tripEnd ? { start: tripInfo.tripStart, end: tripInfo.tripEnd } : null}
+        onEditTrip={isTripOwner && tripInfo && entry?.via !== 'curation' ? () => setTripEditOpen(true) : undefined}
       />
+      {tripInfo && (
+        <TripInfoEditModal
+          open={tripEditOpen}
+          initial={tripInfo}
+          onClose={() => setTripEditOpen(false)}
+          onSave={async (values) => {
+            try {
+              const updated = await updateTrip(tripId, values)
+              setTripInfo(toTripInfo(updated) ?? values)
+              setTripEditOpen(false)
+              trackEvent('trip_info_edited', { trip_id: tripId })
+            } catch (err) {
+              const status = err?.response?.status
+              throw new Error(
+                status === 403
+                  ? '여행을 만든 사람만 바꿀 수 있어요.'
+                  : status === 400
+                    ? '날짜를 다시 확인해 주세요.'
+                    : '저장하지 못했어요. 잠시 후 다시 시도해 주세요.',
+              )
+            }
+          }}
+        />
+      )}
     </div>
   )
 }
