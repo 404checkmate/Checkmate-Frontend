@@ -15,6 +15,41 @@ import loadingWordMatePng from '@/assets/loading-word-mate-user-latest.png'
 import loadingWordChecklistPng from '@/assets/loading-word-checklist-user-latest.png'
 
 /* ─────────────────────────────────────────────
+   진행 바
+───────────────────────────────────────────── */
+const PROGRESS_TICK_MS = 50
+/** 작업이 끝난 뒤 속도 — 50ms 마다 5%p 라 어디서든 1초 안에 100% */
+const PROGRESS_FINISH_STEP = 5
+/** 100% 를 잠깐 보여주고 이동 */
+const PROGRESS_FINISH_HOLD_MS = 250
+/** 체크리스트 생성 완료 확인 간격 */
+const GENERATE_POLL_MS = 1000
+
+/**
+ * 작업 중에는 95% 까지 천천히, isDone() 이 true 가 되면 빠르게 100% 를 채운 뒤 onFinish.
+ * 예전엔 끝난 뒤에도 고정 속도(90% 이후 50ms 마다 0.15%p)라, 서버가 바로 끝나도 로딩 화면에
+ * 최소 약 8초 머물렀다(QA C2). 반환값은 정리 함수 — 화면을 떠나면 예약된 이동도 취소된다.
+ */
+function runProgress(setProgress, isDone, onFinish) {
+  let value = 0
+  let finishTimer = null
+  const interval = setInterval(() => {
+    const done = isDone()
+    const step = done ? PROGRESS_FINISH_STEP : value < 70 ? 1.2 : value < 90 ? 0.7 : 0.15
+    value = Math.min(value + step, done ? 100 : 95)
+    setProgress(value)
+    if (value >= 100) {
+      clearInterval(interval)
+      finishTimer = setTimeout(onFinish, PROGRESS_FINISH_HOLD_MS)
+    }
+  }, PROGRESS_TICK_MS)
+  return () => {
+    clearInterval(interval)
+    clearTimeout(finishTimer)
+  }
+}
+
+/* ─────────────────────────────────────────────
    메인 컴포넌트
 ───────────────────────────────────────────── */
 function TripLoadingPage() {
@@ -45,49 +80,23 @@ function TripLoadingPage() {
       // curationSave 흐름은 templates를 직접 구성하므로 generate 불필요
       const hasCuration = !!sessionStorage.getItem('curationSave')
 
+      // 기다릴 작업이 없으니 바로 채우고 이동 (예전엔 연출만 약 5.6초)
       if (hasCuration) {
-        const interval = setInterval(() => {
-          setProgress((prev) => {
-            const next = prev + (prev < 70 ? 1.2 : 0.7)
-            if (next >= 100) {
-              clearInterval(interval)
-              setProgress(100)
-              setTimeout(() => {
-                navigate('/trips/guest/search', { state: location.state, replace: true })
-              }, 600)
-            }
-            return Math.min(next, 100)
-          })
-        }, 50)
-        return () => clearInterval(interval)
+        return runProgress(setProgress, () => true, () => {
+          navigate('/trips/guest/search', { state: location.state, replace: true })
+        })
       }
 
       let cancelled = false
-      let progressDone = false
       let generateDone = false
       let generatedData = null
 
-      const tryNavigate = () => {
-        if (progressDone && generateDone) {
-          navigate('/trips/guest/search', {
-            state: { ...location.state, prefetchedItems: generatedData },
-            replace: true,
-          })
-        }
-      }
-
-      const interval = setInterval(() => {
-        setProgress((prev) => {
-          const cap = generateDone ? 100 : 95
-          const speed = prev < 70 ? 1.2 : prev < 90 ? 0.7 : 0.15
-          const next = Math.min(prev + speed, cap)
-          if (next >= 100) {
-            clearInterval(interval)
-            setTimeout(() => { progressDone = true; tryNavigate() }, 600)
-          }
-          return next
+      const stopProgress = runProgress(setProgress, () => generateDone, () => {
+        navigate('/trips/guest/search', {
+          state: { ...location.state, prefetchedItems: generatedData },
+          replace: true,
         })
-      }, 50)
+      })
 
       const runGuestGenerate = async () => {
         try {
@@ -100,48 +109,31 @@ function TripLoadingPage() {
         } catch {
           // 실패 시 prefetch 없이 이동 — guest/search에서 자체 재시도
         } finally {
-          if (!cancelled) { generateDone = true; tryNavigate() }
+          if (!cancelled) generateDone = true
         }
       }
 
       runGuestGenerate()
-      return () => { clearInterval(interval); cancelled = true }
+      return () => { stopProgress(); cancelled = true }
     }
 
     let cancelled = false
-    let progressDone = false
     let generateDone = false
 
-    const tryNavigate = () => {
-      if (progressDone && generateDone) {
-        trackEvent('travel_fixed', { trip_id: id })
-        navigate(`/trips/${id}/search`)
-      }
-    }
-
-    const interval = setInterval(() => {
-      setProgress((prev) => {
-        // 95% 이후로는 generateDone 될 때까지 천천히 대기
-        const cap = generateDone ? 100 : 95
-        const speed = prev < 70 ? 1.2 : prev < 90 ? 0.7 : 0.15
-        const next = Math.min(prev + speed, cap)
-        if (next >= 100) {
-          clearInterval(interval)
-          setTimeout(() => { progressDone = true; tryNavigate() }, 600)
-        }
-        return next
-      })
-    }, 50)
+    const stopProgress = runProgress(setProgress, () => generateDone, () => {
+      trackEvent('travel_fixed', { trip_id: id })
+      navigate(`/trips/${id}/search`)
+    })
 
     const runGenerate = async () => {
       try {
         await generateChecklist(id)  // 202: 백그라운드 생성 트리거
-        // 생성 완료까지 폴링 (최대 32s, 2s 간격)
+        // 생성 완료까지 폴링 (최대 32s). 상태 API 는 분당 30회 제한이라 1초 간격이어도 여유 있음
+        // (응답 대기를 합치면 실제로는 32초에 15회 안팎)
         const MAX_WAIT = 32000
-        const POLL_MS = 2000
         const started = Date.now()
         while (!cancelled && Date.now() - started < MAX_WAIT) {
-          await new Promise((r) => setTimeout(r, POLL_MS))
+          await new Promise((r) => setTimeout(r, GENERATE_POLL_MS))
           if (cancelled) break
           try {
             const status = await getGenerateStatus(id)
@@ -154,13 +146,13 @@ function TripLoadingPage() {
         console.error('[TripLoadingPage] generate 실패:', err)
         setGenerateError(true)
       } finally {
-        if (!cancelled) { generateDone = true; tryNavigate() }
+        if (!cancelled) generateDone = true
       }
     }
 
     runGenerate()
 
-    return () => { clearInterval(interval); cancelled = true }
+    return () => { stopProgress(); cancelled = true }
   }, [id, isGuest, navigate, location.state])
 
   const pct = Math.round(progress)
@@ -266,7 +258,7 @@ function TripLoadingPage() {
           </div>
         </div>
 
-        {/* 체크리스트 생성 실패 알림 — 진행은 막지 않음 (finally로 tryNavigate 실행) */}
+        {/* 체크리스트 생성 실패 알림 — 진행은 막지 않음 (finally에서 generateDone → 진행 바가 채워지면 이동) */}
         {generateError && (
           <div className="w-full mb-4 rounded-2xl border border-red-100 bg-white/90 px-5 py-3 text-center text-sm text-red-500 shadow-sm">
             체크리스트 생성에 실패했습니다.
