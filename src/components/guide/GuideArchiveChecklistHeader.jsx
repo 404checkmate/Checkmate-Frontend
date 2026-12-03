@@ -8,7 +8,7 @@ function EditIcon({ className }) {
   )
 }
 
-export default function GuideArchiveChecklistHeader({ title, dateLine, companions = [], travelStyles = [], onSaveTitle }) {
+export default function GuideArchiveChecklistHeader({ title, dateLine, companions = [], travelStyles = [], onSaveTitle, onEditTrip }) {
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(title)
   const [saving, setSaving] = useState(false)
@@ -80,9 +80,19 @@ export default function GuideArchiveChecklistHeader({ title, dateLine, companion
         </div>
       )}
       {dateLine && (
-        <p className="mt-2 flex items-center gap-2 text-base font-semibold text-gray-700 md:text-lg">
+        <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-base font-semibold text-gray-700 md:text-lg">
           <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-teal-600 md:h-2.5 md:w-2.5" aria-hidden />
           {dateLine}
+          {onEditTrip && (
+            <button
+              type="button"
+              onClick={onEditTrip}
+              className="inline-flex items-center gap-1 rounded-lg px-1.5 py-0.5 text-xs font-bold text-teal-700 transition-colors hover:bg-teal-50 md:text-sm"
+            >
+              <EditIcon className="h-3.5 w-3.5" />
+              여행 정보 수정
+            </button>
+          )}
         </p>
       )}
       {(companions.length > 0 || travelStyles.length > 0) && (

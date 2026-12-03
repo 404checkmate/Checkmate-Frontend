@@ -29,10 +29,13 @@ function ChecklistCard({ archive }) {
 
   const snap = archive.snapshot ?? {}
   const country = snap.country
-  const nightsDays = formatTripNightsDaysLabel(snap.tripStartDate, snap.tripEndDate)
+  // 서버의 지금 여행 날짜 우선 — 스냅샷 날짜는 저장 당시 값이라 여행 정보를 고친 뒤엔 다를 수 있다
+  const tripStartDate = archive.trip?.tripStart ? String(archive.trip.tripStart).slice(0, 10) : snap.tripStartDate
+  const tripEndDate = archive.trip?.tripEnd ? String(archive.trip.tripEnd).slice(0, 10) : snap.tripEndDate
+  const nightsDays = formatTripNightsDaysLabel(tripStartDate, tripEndDate)
   const mainText =
     country && nightsDays ? `${country} ${nightsDays}` : archive.trip?.title ?? archive.name ?? ''
-  const subText = formatKoreanFullDate(snap.tripStartDate)
+  const subText = formatKoreanFullDate(tripStartDate)
 
   return (
     <Link
