@@ -85,7 +85,7 @@ function Header() {
     setLogoutConfirmOpen(true)
   }, [closeMobileMenu])
 
-  const { user, isLoggedIn } = useAuth()
+  const { user, isLoggedIn, loading: authLoading } = useAuth()
   const { pathname } = location
   /** 소셜(구글/카카오) 프로필 이미지 — 없으면 기본 이미지 유지 */
   const socialAvatarUrl =
@@ -192,7 +192,8 @@ function Header() {
                 />
               </button>
             </>
-          ) : (
+          ) : authLoading ? null : (
+            // 세션 확인 전에 '로그인'을 그리면 로그인한 사용자에게 잠깐 보였다 바뀐다 (QA B7)
             <>
               <Link
                 to="/login"

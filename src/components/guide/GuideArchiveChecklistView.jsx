@@ -73,7 +73,8 @@ function isNumericTripId(tripId) {
  * 체크/해제·수정·직접 추가·삭제·순서 변경은 모두 바로 저장됩니다. 「임시 저장」·「완료」는 진행률까지 한 번 더 저장합니다.
  * 준비물 **삭제**는 각 행의 휴지통에서 확인 후 스토리지에 즉시 반영됩니다.
  * **수정**: 각 행의 연필 아이콘으로 해당 항목만 편집 모달을 엽니다.
- * **직접 추가**: 직접 추가로 항목을 저장하면 **기내 반입**으로 분류되어 본문 **맨 아래** `직접 추가` 블록에 붙습니다.
+ * **직접 추가**: 고른 준비물 유형에 맞는 묶음(예: 준비물 → 필수 준비물)에 「직접 추가」 표시와 함께 들어갑니다.
+ *   (예전 데이터의 `__guide_user_direct__` 항목만 본문 맨 아래 `직접 추가` 블록에 모입니다)
  * **순서 변경**: 카드 오른쪽 **드래그 핸들**만 잡고 이동(@dnd-kit). 놓은 뒤 잠깐(ORDER_SAVE_DELAY_MS) 기다렸다가
  *   자동 저장 — 연속 드래그는 한 번으로 합칩니다. 저장 전에 화면을 떠나면 그 자리에서 바로 저장하고,
  *   새로고침·탭 닫기는 저장이 끝날 때까지 브라우저 경고를 띄웁니다.
@@ -298,6 +299,28 @@ export default function GuideArchiveChecklistView({ tripId, entry, companions = 
     handleGuideArchiveDragCancel,
     handleGuideArchiveDragEndWithOverlay,
   } = useGuideArchiveDnd({ localItems, setLocalItems: setLocalItemsReordered, effectiveBaggageFilter, tripId, dndLocked })
+
+  /** 키보드·스크린리더로 순서 바꿀 때의 안내 — dnd-kit 기본값은 영어라 한국어로 (QA C7) */
+  const dndAccessibility = useMemo(() => {
+    const nameOf = (id) => {
+      const found = localItems.find((it) => String(it.id) === String(id))
+      return found ? `「${found.title}」 항목` : '이 묶음'
+    }
+    return {
+      screenReaderInstructions: {
+        draggable:
+          '순서를 바꾸려면 스페이스나 엔터로 항목을 잡고, 위아래 화살표로 옮긴 뒤 다시 스페이스나 엔터로 놓으세요. Esc 를 누르면 취소돼요.',
+      },
+      announcements: {
+        onDragStart: ({ active }) => `${nameOf(active.id)}을 잡았어요.`,
+        onDragOver: ({ active, over }) =>
+          over ? `${nameOf(active.id)}을 ${nameOf(over.id)} 자리로 옮기는 중이에요.` : `${nameOf(active.id)}을 놓을 수 없는 곳이에요.`,
+        onDragEnd: ({ active, over }) =>
+          over ? `${nameOf(active.id)}을 ${nameOf(over.id)} 자리에 놓았어요.` : `${nameOf(active.id)}을 원래 자리에 두었어요.`,
+        onDragCancel: ({ active }) => `옮기기를 취소했어요. ${nameOf(active.id)}은 원래 자리에 있어요.`,
+      },
+    }
+  }, [localItems])
 
   // ── 섹션 파생 데이터 ──────────────────────────────────
   const items = localItems
@@ -727,6 +750,7 @@ export default function GuideArchiveChecklistView({ tripId, entry, companions = 
 
         <DndContext
           sensors={dndSensors}
+          accessibility={dndAccessibility}
           collisionDetection={closestCorners}
           onDragStart={handleGuideArchiveDragStart}
           onDragCancel={handleGuideArchiveDragCancel}

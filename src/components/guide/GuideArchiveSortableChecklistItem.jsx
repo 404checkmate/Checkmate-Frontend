@@ -492,7 +492,7 @@ export default function GuideArchiveSortableChecklistItem({
             type="button"
             {...dragHandleProps}
             disabled={sortableDisabled}
-            title="드래그하여 순서 변경"
+            title="드래그하여 순서 변경 (키보드: 스페이스로 잡고 ↑↓ 로 이동)"
             aria-label="드래그하여 순서 변경"
             onPointerDown={stop}
             onClick={stop}

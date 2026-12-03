@@ -524,7 +524,8 @@ function TripNewDestinationPageInner({ navState }) {
         }}
       >
         {/* 상단 바: 뒤로가기 + 진행률 바 */}
-        <div className={`fixed left-0 right-0 z-[55] flex items-center justify-center px-5 pt-3 pb-2 lg:hidden transition-[top] duration-300 ease-out ${bottomNavVisible ? 'top-14' : 'top-0'}`}>
+        {/* 배경이 없으면 스크롤한 제목·입력창이 바 뒤로 비쳐 겹쳐 보인다 (QA H3) */}
+        <div className={`fixed left-0 right-0 z-[55] flex items-center justify-center bg-[#effffb]/90 px-5 pt-3 pb-2 backdrop-blur-sm lg:hidden transition-[top] duration-300 ease-out ${bottomNavVisible ? 'top-14' : 'top-0'}`}>
           <button
             type="button"
             onClick={() => navigate(-1)}

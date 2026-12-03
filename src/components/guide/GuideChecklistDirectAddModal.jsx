@@ -120,7 +120,7 @@ export default function GuideChecklistDirectAddModal({
           직접 추가
         </h2>
         <p className="mb-4 text-sm text-gray-600">
-          제목과 준비물 유형은 필수입니다. 항목은 체크리스트 본문 맨 아래 「{sectionLabel}」 블록에 붙습니다.
+          제목과 준비물 유형은 필수입니다. 항목은 고른 유형에 맞는 묶음에 「{sectionLabel}」 표시와 함께 들어갑니다.
         </p>
 
         <label className="mb-3 block">

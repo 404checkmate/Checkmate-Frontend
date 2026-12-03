@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
-import { MouseSensor, TouchSensor, useSensor, useSensors } from '@dnd-kit/core'
+import { KeyboardSensor, MouseSensor, TouchSensor, useSensor, useSensors } from '@dnd-kit/core'
+import { sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import {
   moveItemAppendToDirectSection,
   moveItemAppendToSection,
@@ -26,6 +27,8 @@ export function useGuideArchiveDnd({ localItems, setLocalItems, effectiveBaggage
   const dndSensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 8 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 8 } }),
+    // 손잡이에 포커스 → 스페이스로 잡고 ↑↓ 로 옮긴 뒤 스페이스로 놓기 (Esc 취소) — QA C7
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   )
 
   const handleGuideArchiveDragEnd = useCallback((event) => {
